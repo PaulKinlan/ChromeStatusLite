@@ -19,6 +19,7 @@ import llms from "./routes/llms.ts";
 import originTrials from "./routes/origin-trials.ts";
 import wiki from "./routes/wiki.ts";
 import wikiTopic from "./routes/wiki-topic.ts";
+import { handleMcpRequest } from "./mcp.ts";
 
 export type StatusClient =
   & Pick<
@@ -162,22 +163,30 @@ export function createHandler(
     }
 
     // Read-only site: only GET/HEAD dispatch. /api/version/:version handles its
-    // own OPTIONS preflight; every other verb gets 405 with Allow.
+    // own OPTIONS preflight; /mcp handles GET/HEAD/POST/OPTIONS for the
+    // read-only Streamable HTTP MCP endpoint; every other verb gets 405.
     const isApiVersion = /^\/api\/version\/[^/]+$/.test(url.pathname);
+    const isMcp = url.pathname === "/mcp";
     if (
       request.method !== "GET" &&
       request.method !== "HEAD" &&
-      !(isApiVersion && request.method === "OPTIONS")
+      !(isApiVersion && request.method === "OPTIONS") &&
+      !(isMcp && (request.method === "POST" || request.method === "OPTIONS"))
     ) {
       return new Response(null, {
         status: 405,
         headers: {
-          allow: isApiVersion ? "GET, HEAD, OPTIONS" : "GET, HEAD",
+          allow: isMcp
+            ? "GET, HEAD, POST, OPTIONS"
+            : isApiVersion
+            ? "GET, HEAD, OPTIONS"
+            : "GET, HEAD",
           "cache-control": NO_STORE_CACHE_CONTROL,
         },
       });
     }
 
+    if (isMcp) return await handleMcpRequest(request, client);
     if (url.pathname === "/") return await index(request, client);
     if (url.pathname === "/about") return about(request);
     if (url.pathname === "/llms.txt") return await llms(request, client);

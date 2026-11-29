@@ -136,6 +136,28 @@ ${topicLines.join("\n")}
 - [Latest Milestone JSON](${CANONICAL_ORIGIN}/api/version/latest): JSON payload with \`version\`, \`stable_date\`, \`total_features\`, \`features_by_type\`, and \`features\`.
 - [Milestone JSON by Number](${CANONICAL_ORIGIN}/api/version/{milestone}): Same JSON schema for any available integer Chrome milestone.
 - [RSS 2.0 Feed](${CANONICAL_ORIGIN}/feed.xml): Recent Chrome releases (\`?limit=1..25\`, default 10).
+- [Web Platform Observatory MCP Endpoint](${CANONICAL_ORIGIN}/mcp): Read-only Streamable HTTP MCP server (\`protocolVersion: "2025-03-26"\`, \`GET /mcp\` discovery, \`POST /mcp\` JSON-RPC 2.0) exposing \`search_features\`, \`get_feature\`, \`get_milestone\`, and \`get_observatory_links\`.
+
+### MCP Client Configuration
+
+Claude Code CLI:
+
+\`\`\`sh
+claude mcp add --transport http web-platform-observatory ${CANONICAL_ORIGIN}/mcp
+\`\`\`
+
+Generic \`mcpServers\` JSON:
+
+\`\`\`json
+{
+  "mcpServers": {
+    "web-platform-observatory": {
+      "type": "http",
+      "url": "${CANONICAL_ORIGIN}/mcp"
+    }
+  }
+}
+\`\`\`
 
 ## Optional
 
@@ -145,6 +167,7 @@ ${topicLines.join("\n")}
 - [iwanttouse.com](https://iwanttouse.com): Cross-browser feature support and availability lookup.
 - [gendn](https://gendn.dev): Generated API reference documentation for Chrome features not yet on MDN.
 - [Chrome Platform Showcase](https://chrome-platform-showcase.com): Interactive demos for new Chrome platform features.
+- [ua-tracer](https://uatracer.com): User-agent capability tracing and client execution verification.
 - [Web Platform Dashboard](https://webstatus.dev): Baseline status and browser interoperability tracker.
 - [Chrome Platform Status](https://chromestatus.com): Upstream data source.
 `);

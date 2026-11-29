@@ -75,9 +75,15 @@ renderer.
 
 - **`/llms.txt`** — Live `llmstxt.org`-style agent index documenting every page, all topic wiki
   slugs, direct Markdown links to features in the latest Chrome release, `Accept: text/markdown`,
-  `.md` URLs, and machine-readable endpoints.
+  `.md` URLs, `/mcp`, and machine-readable endpoints.
 
-### Agent & Markdown support (`Accept: text/markdown` & `.md` URLs)
+- **`/mcp`** — Read-only Streamable HTTP MCP server (`protocolVersion: "2025-03-26"`,
+  `access-control-allow-origin: *`) exposing `search_features`, `get_feature`, `get_milestone`, and
+  `get_observatory_links`. `GET /mcp` returns JSON discovery metadata; `POST /mcp` handles
+  JSON-RPC 2.0 requests (`initialize`, `notifications/initialized`, `ping`, `tools/list`,
+  `tools/call`).
+
+### Agent, Markdown & MCP support (`Accept: text/markdown`, `.md`, & `/mcp`)
 
 Every HTML page — including every individual `/feature/:id` page, snapshot history, and diff —
 supports RFC-compliant `Accept: text/markdown` content negotiation as well as direct `.md` URLs
@@ -89,6 +95,24 @@ curl -H "Accept: text/markdown" https://chromestatuslite.com/
 curl -H "Accept: text/markdown" https://chromestatuslite.com/feature/5160724576993280
 curl https://chromestatuslite.com/feature/5160724576993280.md
 curl https://chromestatuslite.com/deprecations.md
+```
+
+Connect MCP-compatible clients (such as Claude Code) to the hosted Web Platform Observatory MCP
+endpoint:
+
+```sh
+claude mcp add --transport http web-platform-observatory https://chromestatuslite.com/mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "web-platform-observatory": {
+      "type": "http",
+      "url": "https://chromestatuslite.com/mcp"
+    }
+  }
+}
 ```
 
 Markdown responses return `Content-Type: text/markdown; charset=utf-8`, `Vary: Accept`, and
@@ -127,6 +151,8 @@ Both durable features share a single Cloudflare D1 database (`migrations/0001_in
   wiring `env.ASSETS`, `env.DB` (D1), `caches.default`, and `ctx.waitUntil()`.
 - **`src/handler.ts`** — Runtime-agnostic request router, explicit static asset allowlist,
   RFC 9110 streaming `HEAD` handler, and total security-header gate.
+- **`src/mcp.ts`** — Zero-dependency read-only Streamable HTTP MCP server (`/mcp`) with
+  `search_features`, `get_feature`, `get_milestone`, and `get_observatory_links`.
 - **`src/routes/`** — One module per page (`index`, `deprecations`, `diff`, `breaking`,
   `origin-trials`, `feature`, `feature-history`, `wiki`, `wiki-topic`, `about`, `llms`, `feed`,
   `api-version`).
