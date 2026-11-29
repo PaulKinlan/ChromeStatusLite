@@ -37,6 +37,7 @@ add_app() {
   add tests/diff_test.ts
   add tests/wiki_test.ts
   add tests/history_test.ts
+  add tests/mcp_test.ts
 }
 
 add_all() {
@@ -66,15 +67,17 @@ for path in "${paths[@]+"${paths[@]}"}"; do
     src/lib/linkify.ts)
       add tests/feature_test.ts; add tests/index_test.ts; add tests/diff_test.ts; add tests/timeline_test.ts; add tests/wiki_test.ts ;;
     src/lib/url.ts)
-      add tests/feature_test.ts; add tests/index_test.ts; add tests/handler_test.ts; add tests/timeline_test.ts ;;
+      add tests/feature_test.ts; add tests/index_test.ts; add tests/handler_test.ts; add tests/timeline_test.ts; add tests/mcp_test.ts ;;
     src/lib/snapshots.ts|src/routes/feature-history.ts|tests/history_test.ts)
       add tests/feature_test.ts; add tests/history_test.ts ;;
     src/lib/buckets.ts)
-      add tests/index_test.ts; add tests/handler_test.ts; add tests/feed_test.ts ;;
+      add tests/index_test.ts; add tests/handler_test.ts; add tests/feed_test.ts; add tests/mcp_test.ts ;;
     src/routes/diff.ts)
       add tests/diff_test.ts; add tests/handler_test.ts ;;
     src/lib/utils.ts|src/lib/lru.ts|tests/client_test.ts)
-      add tests/client_test.ts; add tests/index_test.ts; add tests/feature_test.ts; add tests/deprecations_test.ts; add tests/handler_test.ts; add tests/history_test.ts; add tests/feed_test.ts; add tests/api_version_test.ts; add tests/timeline_test.ts ;;
+      add tests/client_test.ts; add tests/index_test.ts; add tests/feature_test.ts; add tests/deprecations_test.ts; add tests/handler_test.ts; add tests/history_test.ts; add tests/feed_test.ts; add tests/api_version_test.ts; add tests/timeline_test.ts; add tests/mcp_test.ts ;;
+    src/mcp.ts)
+      add tests/mcp_test.ts; add tests/handler_test.ts ;;
     src/routes/deprecations.ts|static/scripts/deprecations.js)
       add tests/deprecations_test.ts; add tests/handler_test.ts ;;
     src/routes/feed.ts)
@@ -95,7 +98,7 @@ for path in "${paths[@]+"${paths[@]}"}"; do
       add_all ;;
     tools/*|.fleet/*|tests/gate_test.ts)
       add_all; gate=1 ;;
-    tests/index_test.ts|tests/feature_test.ts|tests/deprecations_test.ts|tests/handler_test.ts|tests/shell_test.ts|tests/feed_test.ts|tests/api_version_test.ts|tests/timeline_test.ts|tests/flora_test.ts|tests/diff_test.ts|tests/wiki_test.ts|tests/history_test.ts)
+    tests/index_test.ts|tests/feature_test.ts|tests/deprecations_test.ts|tests/handler_test.ts|tests/shell_test.ts|tests/feed_test.ts|tests/api_version_test.ts|tests/timeline_test.ts|tests/flora_test.ts|tests/diff_test.ts|tests/wiki_test.ts|tests/history_test.ts|tests/mcp_test.ts)
       add "$path" ;;
     *)
       echo "Unmapped changed path: $path" >&2; exit 1 ;;

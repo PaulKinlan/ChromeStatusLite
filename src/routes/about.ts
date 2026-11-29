@@ -33,6 +33,7 @@ export default async function render(request: Request): Promise<Response> {
     <li><strong><code>Accept: text/markdown</code> on every page:</strong> Request any page — including the release summary, deprecation calendar, topic wiki, and every individual <code>/feature/:id</code> page, history, and diff — with <code>Accept: text/markdown</code> to receive clean, token-efficient Markdown with absolute links and GFM tables.</li>
     <li><strong>Direct <code>.md</code> URLs:</strong> If your agent or tool cannot send custom HTTP headers, append <code>.md</code> to any route (for example <a href="/index.md">/index.md</a>, <code>/feature/{id}.md</code>, <a href="/deprecations.md">/deprecations.md</a>, <a href="/wiki/webgpu.md">/wiki/webgpu.md</a>, or <a href="/about.md">/about.md</a>).</li>
     <li><strong>Live <code>/llms.txt</code> index:</strong> Read <a href="/llms.txt">/llms.txt</a> for an agent-ready directory of all routes, topic wiki slugs, machine-readable endpoints, and direct Markdown links to features in the latest Chrome release.</li>
+    <li><strong>Hosted MCP endpoint (<code>/mcp</code>):</strong> Connect MCP-compatible clients to the read-only Streamable HTTP server at <a href="/mcp">/mcp</a> for <code>search_features</code>, <code>get_feature</code>, <code>get_milestone</code>, and <code>get_observatory_links</code>.</li>
     <li><strong>Structured feeds &amp; API:</strong> Subscribe via <a href="/feed.xml">RSS 2.0</a> or query milestone JSON at <a href="/api/version/latest">/api/version/latest</a>.</li>
   </ul>
 
@@ -46,7 +47,20 @@ curl -H "Accept: text/markdown" https://chromestatuslite.com/feature/51607245769
 
 # Or append .md directly when custom headers aren't available
 curl https://chromestatuslite.com/feature/5160724576993280.md
-curl https://chromestatuslite.com/deprecations.md</code></pre>
+curl https://chromestatuslite.com/deprecations.md
+
+# Connect Claude Code to the Web Platform Observatory MCP endpoint
+claude mcp add --transport http web-platform-observatory https://chromestatuslite.com/mcp</code></pre>
+
+  <h3>MCP client configuration</h3>
+  <pre><code>{
+  "mcpServers": {
+    "web-platform-observatory": {
+      "type": "http",
+      "url": "https://chromestatuslite.com/mcp"
+    }
+  }
+}</code></pre>
 
   <h2>About Paul Kinlan &amp; related projects</h2>
   <ul>
@@ -60,6 +74,7 @@ curl https://chromestatuslite.com/deprecations.md</code></pre>
     <li><a href="https://iwanttouse.com" rel="noopener noreferrer">iwanttouse.com</a> — cross-browser feature support and availability lookup</li>
     <li><a href="https://gendn.dev" rel="noopener noreferrer">gendn</a> — generated API reference documentation for Chrome features not yet documented on MDN</li>
     <li><a href="https://chrome-platform-showcase.com" rel="noopener noreferrer">Chrome Platform Showcase</a> — interactive demos of new Chrome web platform features</li>
+    <li><a href="https://uatracer.com" rel="noopener noreferrer">ua-tracer</a> — user-agent capability tracing and client execution verification</li>
   </ul>
 
   <h2>Data sources</h2>
