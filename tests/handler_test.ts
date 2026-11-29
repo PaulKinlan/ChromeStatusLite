@@ -785,6 +785,10 @@ test("/about renders Paul Kinlan's background and why ChromeStatusLite exists in
   includes(html, 'href="/llms.txt"');
   includes(html, "Accept: text/markdown");
   includes(html, "/feature/{id}.md");
+  includes(html, 'href="https://timetostable.com"');
+  includes(html, 'href="https://iwanttouse.com"');
+  includes(html, 'href="https://gendn.dev"');
+  includes(html, 'href="https://chrome-platform-showcase.com"');
 
   const mdRes = await handler(
     new Request("https://chromestatuslite.com/about", {
@@ -800,6 +804,10 @@ test("/about renders Paul Kinlan's background and why ChromeStatusLite exists in
   includes(md, "<https://github.com/PaulKinlan/ChromeStatusLite>");
   includes(md, "[/llms.txt](https://chromestatuslite.com/llms.txt)");
   includes(md, "Accept: text/markdown");
+  includes(md, "[Time to Stable](https://timetostable.com/)");
+  includes(md, "[iwanttouse.com](https://iwanttouse.com/)");
+  includes(md, "[gendn](https://gendn.dev/)");
+  includes(md, "[Chrome Platform Showcase](https://chrome-platform-showcase.com/)");
 
   // Entity-decoded angle brackets and autolinks must not be stripped or double-decoded.
   const tricky = htmlToMarkdown(
@@ -834,6 +842,10 @@ test("/llms.txt lists routes, every wiki topic, and latest release features (wit
   for (const topic of WIKI_TOPICS) {
     includes(body, `https://chromestatuslite.com/wiki/${topic.slug}.md`);
   }
+  includes(body, "[Time to Stable](https://timetostable.com)");
+  includes(body, "[iwanttouse.com](https://iwanttouse.com)");
+  includes(body, "[gendn](https://gendn.dev)");
+  includes(body, "[Chrome Platform Showcase](https://chrome-platform-showcase.com)");
 
   // Upstream outage degrades gracefully to static directory with no-store.
   const deadHandler = createHandler({

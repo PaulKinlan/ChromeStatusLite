@@ -255,3 +255,19 @@ test("the home page keeps exactly one h1 when upstream fails (chrome-status-lite
   );
   includes(html, "Chrome release unavailable");
 });
+
+test("every HTML page footer includes the 4 Observatory sibling cross-links", async () => {
+  const handler = createHandler({ client: fixtureClient() });
+  for (const path of ["/", "/about", "/feature/123"]) {
+    const res = await handler(
+      new Request(`https://chromestatuslite.com${path}`),
+    );
+    equal(res.status, 200);
+    const html = await res.text();
+    const footer = html.slice(html.indexOf('<footer class="site-footer">'));
+    includes(footer, 'href="https://timetostable.com"');
+    includes(footer, 'href="https://iwanttouse.com"');
+    includes(footer, 'href="https://gendn.dev"');
+    includes(footer, 'href="https://chrome-platform-showcase.com"');
+  }
+});

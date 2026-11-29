@@ -375,9 +375,11 @@ test("feature detail renders updated ecosystem cross-links and webstatus.dev Bas
     'href="https://developer.mozilla.org/en-US/search?q=View%20Transitions"',
   );
   includes(html, 'href="https://webstatus.dev/features/view-transitions"');
+  includes(html, 'href="https://timetostable.com/feature/view-transitions"');
+  includes(html, 'href="https://iwanttouse.com/#view-transitions"');
   includes(html, "Baseline Newly available (since 2025-10-01)");
   includes(html, "(Chrome 111, Edge 111, Firefox 144, Safari 18)");
-  equal((html.match(/rel="noopener noreferrer"/g) || []).length >= 7, true);
+  equal((html.match(/rel="noopener noreferrer"/g) || []).length >= 9, true);
 });
 
 test("feature detail falls back to webstatus.dev search URL when web_feature is absent", async () => {
@@ -393,6 +395,8 @@ test("feature detail falls back to webstatus.dev search URL when web_feature is 
     new Request("https://chromestatuslite.com/feature/123"),
   )).text();
   includes(html, 'href="https://webstatus.dev/?q=View%20Transitions"');
+  equal(html.includes("https://timetostable.com/feature/"), false);
+  equal(html.includes("https://iwanttouse.com/#"), false);
 });
 
 test("feature detail schedules snapshot capture via waitUntil when provided", async () => {

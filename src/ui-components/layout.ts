@@ -63,6 +63,13 @@ export function renderPage({
         <li><a href="/api/version/latest">JSON API</a></li>
         <li><a href="https://github.com/PaulKinlan/ChromeStatusLite" rel="noopener noreferrer">GitHub</a></li>
       </ul>
+      <ul class="footer-links" aria-label="Web Platform Observatory">
+        <li>Observatory:</li>
+        <li><a href="https://timetostable.com" rel="noopener noreferrer">Time to Stable</a></li>
+        <li><a href="https://iwanttouse.com" rel="noopener noreferrer">iwanttouse.com</a></li>
+        <li><a href="https://gendn.dev" rel="noopener noreferrer">gendn</a></li>
+        <li><a href="https://chrome-platform-showcase.com" rel="noopener noreferrer">Chrome Platform Showcase</a></li>
+      </ul>
       <p class="footer-note">Agent-friendly: send <code>Accept: text/markdown</code> to any page for Markdown.</p>
     </div>
   </footer>
