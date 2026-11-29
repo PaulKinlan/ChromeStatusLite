@@ -52,8 +52,14 @@ curl https://chromestatuslite.com/deprecations.md</code></pre>
   <ul>
     <li>Website &amp; blog: <a href="https://paul.kinlan.me/" rel="noopener noreferrer">https://paul.kinlan.me/</a></li>
     <li>Source code: <a href="https://github.com/PaulKinlan/ChromeStatusLite" rel="noopener noreferrer">https://github.com/PaulKinlan/ChromeStatusLite</a></li>
+  </ul>
+
+  <h2>Web Platform Observatory</h2>
+  <ul>
+    <li><a href="https://timetostable.com" rel="noopener noreferrer">Time to Stable</a> — empirical cross-browser time-to-stable timelines and Baseline convergence data</li>
+    <li><a href="https://iwanttouse.com" rel="noopener noreferrer">iwanttouse.com</a> — cross-browser feature support and availability lookup</li>
+    <li><a href="https://gendn.dev" rel="noopener noreferrer">gendn</a> — generated API reference documentation for Chrome features not yet documented on MDN</li>
     <li><a href="https://chrome-platform-showcase.com" rel="noopener noreferrer">Chrome Platform Showcase</a> — interactive demos of new Chrome web platform features</li>
-    <li><a href="https://gendn.dev" rel="noopener noreferrer">GenDN</a> — generated API reference documentation for Chrome features not yet documented on MDN</li>
   </ul>
 
   <h2>Data sources</h2>

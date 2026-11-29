@@ -141,8 +141,10 @@ ${topicLines.join("\n")}
 
 - [Paul Kinlan](https://paul.kinlan.me/): Creator of ChromeStatusLite.
 - [Source Repository](https://github.com/PaulKinlan/ChromeStatusLite): GitHub repository (Cloudflare Workers + D1).
+- [Time to Stable](https://timetostable.com): Empirical cross-browser time-to-stable timelines and Baseline convergence data.
+- [iwanttouse.com](https://iwanttouse.com): Cross-browser feature support and availability lookup.
+- [gendn](https://gendn.dev): Generated API reference documentation for Chrome features not yet on MDN.
 - [Chrome Platform Showcase](https://chrome-platform-showcase.com): Interactive demos for new Chrome platform features.
-- [GenDN](https://gendn.dev): Generated API reference documentation for Chrome features not yet on MDN.
 - [Web Platform Dashboard](https://webstatus.dev): Baseline status and browser interoperability tracker.
 - [Chrome Platform Status](https://chromestatus.com): Upstream data source.
 `);

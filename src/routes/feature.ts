@@ -216,6 +216,22 @@ const renderEcosystemLinks = (feature: any, webFeatureId: string | null) => {
   }
     ${link("MDN Web Docs", `https://developer.mozilla.org/en-US/search?q=${q}`)}
     ${link("Baseline status", webStatusUrl)}
+    ${
+    webFeatureId
+      ? link(
+        "Time to Stable",
+        `https://timetostable.com/feature/${encodeURIComponent(webFeatureId)}`,
+      )
+      : template``
+  }
+    ${
+    webFeatureId
+      ? link(
+        "iwanttouse.com",
+        `https://iwanttouse.com/#${encodeURIComponent(webFeatureId)}`,
+      )
+      : template``
+  }
   </ul>
   `;
 };
