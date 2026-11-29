@@ -22,16 +22,19 @@ class Semaphore {
 
   run<T>(job: () => Promise<T>): Promise<T> {
     return new Promise<T>((resolve, reject) => {
-      const start = () => {
+      const start = async () => {
         this.inFlight++;
-        // Invoke through .then so a synchronous throw still releases the slot.
-        Promise.resolve().then(job).then(resolve, reject).finally(() => {
+        try {
+          resolve(await job());
+        } catch (err) {
+          reject(err);
+        } finally {
           this.inFlight--;
           this.waiters.shift()?.();
-        });
+        }
       };
-      if (this.inFlight < this.limit) start();
-      else this.waiters.push(start);
+      if (this.inFlight < this.limit) queueMicrotask(() => { void start(); });
+      else this.waiters.push(() => { void start(); });
     });
   }
 }
@@ -68,10 +71,17 @@ export const fetchQueryFeatures = async (
     const pool = continuationPoolFor(chromeStatusAPI);
     const attempt = (start: number) =>
       chromeStatusAPI.getFeaturesByQuery(query, { num: PAGE_SIZE, start });
-    const fetchPage = (start: number) =>
-      pool.run(() => attempt(start))
-        .catch(() => pool.run(() => attempt(start)))
-        .catch(() => null);
+    const fetchPage = async (start: number) => {
+      try {
+        return await pool.run(() => attempt(start));
+      } catch {
+        try {
+          return await pool.run(() => attempt(start));
+        } catch {
+          return null;
+        }
+      }
+    };
     for (const page of await Promise.all(starts.map(fetchPage))) {
       if (Array.isArray(page?.features)) {
         features.push(...page.features);
@@ -312,7 +322,7 @@ export const getTopicData = (
       if (stored) return stored.data;
       return assembled;
     }
-    return assembleTopicData(topic, chromeStatusAPI);
+    return await assembleTopicData(topic, chromeStatusAPI);
   })();
 
   cache.set(topic.slug, { expires: requestedAt + TOPIC_CACHE_TTL, promise });
