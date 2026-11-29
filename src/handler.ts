@@ -178,34 +178,34 @@ export function createHandler(
       });
     }
 
-    if (url.pathname === "/") return index(request, client);
+    if (url.pathname === "/") return await index(request, client);
     if (url.pathname === "/about") return about(request);
-    if (url.pathname === "/llms.txt") return llms(request, client);
-    if (url.pathname === "/deprecations") return deprecations(request, client);
-    if (url.pathname === "/diff") return diff(request, client);
-    if (url.pathname === "/breaking") return breaking(request, client);
-    if (url.pathname === "/origin-trials") return originTrials(request, client);
-    if (url.pathname === "/feed.xml") return feed(request, client);
+    if (url.pathname === "/llms.txt") return await llms(request, client);
+    if (url.pathname === "/deprecations") return await deprecations(request, client);
+    if (url.pathname === "/diff") return await diff(request, client);
+    if (url.pathname === "/breaking") return await breaking(request, client);
+    if (url.pathname === "/origin-trials") return await originTrials(request, client);
+    if (url.pathname === "/feed.xml") return await feed(request, client);
     if (url.pathname === "/wiki") {
-      return wiki(request, client, wikiStore, waitUntil);
+      return await wiki(request, client, wikiStore, waitUntil);
     }
     const wikiMatch = WIKI_TOPIC_PATTERN.exec(url);
     if (wikiMatch) {
-      return wikiTopic(request, wikiMatch, client, wikiStore, waitUntil);
+      return await wikiTopic(request, wikiMatch, client, wikiStore, waitUntil);
     }
     const apiVersionMatch = API_VERSION_PATTERN.exec(url);
-    if (apiVersionMatch) return apiVersion(request, apiVersionMatch, client);
+    if (apiVersionMatch) return await apiVersion(request, apiVersionMatch, client);
     const historyMatch = FEATURE_HISTORY_PATTERN.exec(url);
     if (historyMatch) {
-      return renderHistory(request, historyMatch, client, store, waitUntil);
+      return await renderHistory(request, historyMatch, client, store, waitUntil);
     }
     const diffMatch = FEATURE_DIFF_PATTERN.exec(url);
     if (diffMatch) {
-      return renderDiff(request, diffMatch, client, store, waitUntil);
+      return await renderDiff(request, diffMatch, client, store, waitUntil);
     }
     const featureMatch = FEATURE_PATTERN.exec(url);
     if (featureMatch) {
-      return feature(request, featureMatch, client, store, waitUntil);
+      return await feature(request, featureMatch, client, store, waitUntil);
     }
 
     // Only explicit static assets are served; unknown paths and encoded

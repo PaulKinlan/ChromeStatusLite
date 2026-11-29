@@ -91,7 +91,7 @@ for path in "${paths[@]+"${paths[@]}"}"; do
       add_app; add tests/client_test.ts ;;
     src/ui-components/*)
       add_app ;;
-    main.ts|src/worker.ts|src/handler.ts|static/styles/*|migrations/*|README.md|wrangler.jsonc|package.json|package-lock.json|tsconfig.json|vitest.config.ts|vitest.node.config.ts|deno.json|deno.lock|.gitignore|docs/*|tests/fixture.ts|tests/apply-migrations.ts|tests/env.d.ts|tests/http_smoke_test.ts)
+    main.ts|src/worker.ts|src/handler.ts|static/styles/*|migrations/*|README.md|wrangler.jsonc|package.json|package-lock.json|tsconfig.json|vitest.config.ts|vitest.node.config.ts|deno.json|deno.lock|.gitignore|.github/*|docs/*|tests/fixture.ts|tests/apply-migrations.ts|tests/env.d.ts|tests/http_smoke_test.ts)
       add_all ;;
     tools/*|.fleet/*|tests/gate_test.ts)
       add_all; gate=1 ;;

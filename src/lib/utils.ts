@@ -96,24 +96,38 @@ export interface EdgeCacheLike {
   delete?(request: Request | string): Promise<boolean>;
 }
 
-// Fails the stream once more than `limit` bytes have flowed through it, so a
-// never-ending upstream body cannot grow the buffered text without bound.
-function byteLimitStream(
+// Reads a UTF-8 stream while enforcing a strict byte cap so a never-ending
+// upstream body cannot grow the buffered text without bound.
+async function readLimitedText(
+  stream: ReadableStream<Uint8Array>,
   limit: number,
-): TransformStream<Uint8Array, Uint8Array> {
+): Promise<string> {
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
   let seen = 0;
-  return new TransformStream({
-    transform(chunk, controller) {
-      seen += chunk.byteLength;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      seen += value.byteLength;
       if (seen > limit) {
-        controller.error(
-          new Error(`Upstream body exceeded ${limit} bytes`),
-        );
-        return;
+        const error = new Error(`Upstream body exceeded ${limit} bytes`);
+        await reader.cancel(error).catch(() => {});
+        throw error;
       }
-      controller.enqueue(chunk);
-    },
-  });
+      chunks.push(value);
+    }
+    const combined = new Uint8Array(seen);
+    let offset = 0;
+    for (const chunk of chunks) {
+      combined.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return new TextDecoder().decode(combined);
+  } catch (err) {
+    await reader.cancel(err).catch(() => {});
+    throw err;
+  }
 }
 
 // A remembered retryable upstream failure. JSON.parse can never produce a
@@ -268,7 +282,7 @@ export class ChromeStatusAPI {
     end?: number | string,
   ): Promise<any> {
     if (start == undefined || end == undefined) {
-      return this.fetchJson(CHANNELS_PATH);
+      return await this.fetchJson(CHANNELS_PATH);
     }
     const from = Number.parseInt(String(start), 10);
     const to = Number.parseInt(String(end), 10);
@@ -279,7 +293,7 @@ export class ChromeStatusAPI {
       start: String(from),
       end: String(to),
     });
-    return this.fetchJson(`${CHANNELS_PATH}?${params}`);
+    return await this.fetchJson(`${CHANNELS_PATH}?${params}`);
   }
 
   // Returns features for a milestone grouped by status, e.g.
@@ -320,7 +334,7 @@ export class ChromeStatusAPI {
   }
 
   public async getFeaturesByType(type: number): Promise<any> {
-    return this.fetchJson(`/api/v0/features?q=feature_type=${type}`);
+    return await this.fetchJson(`/api/v0/features?q=feature_type=${type}`);
   }
 
   // Full-text search over all features. Returns { total_count, features }.
@@ -331,13 +345,13 @@ export class ChromeStatusAPI {
     const params = new URLSearchParams({ q: query });
     if (options.num !== undefined) params.set("num", String(options.num));
     if (options.start !== undefined) params.set("start", String(options.start));
-    return this.fetchJson(`/api/v0/features?${params}`);
+    return await this.fetchJson(`/api/v0/features?${params}`);
   }
 
   // Fetches a single feature's full detail by id. Charged against the feature
   // fetch budget only on an L1 + L2 cache miss.
   public async getFeature(id: string | number): Promise<any> {
-    return this.fetchJson(
+    return await this.fetchJson(
       `/api/v0/features/${id}`,
       () => this.featureBudget.take(),
     );
@@ -381,10 +395,10 @@ export class ChromeStatusAPI {
         }
         return null;
       }
-      const limited = new Response(
-        response.body.pipeThrough(byteLimitStream(WEBSTATUS_MAX_BODY_BYTES)),
+      const text = await readLimitedText(
+        response.body,
+        WEBSTATUS_MAX_BODY_BYTES,
       );
-      const text = await limited.text();
       const parsed = JSON.parse(text) as WebStatusFeature;
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
         return null;
@@ -456,7 +470,7 @@ export class ChromeStatusAPI {
       const clear = () => this.inFlight.delete(path);
       pending.then(clear, clear);
     }
-    return pending;
+    return await pending;
   }
 
   private async fetchWithEdgeCache<T>(
@@ -475,7 +489,7 @@ export class ChromeStatusAPI {
       }
     }
     charge?.();
-    return this.fetchUpstream<T>(path);
+    return await this.fetchUpstream<T>(path);
   }
 
   // One upstream round-trip for `path`, caching the parsed body on success
@@ -506,14 +520,12 @@ export class ChromeStatusAPI {
     if (body == null) {
       this.fail(path, new Error(`Upstream returned no body for ${path}`));
     }
-    const strippedResponse = new Response(
-      body
-        .pipeThrough(new StripStream())
-        .pipeThrough(byteLimitStream(this.maxBodyBytes)),
-    );
     let text: string;
     try {
-      text = await strippedResponse.text();
+      text = await readLimitedText(
+        body.pipeThrough(new StripStream()),
+        this.maxBodyBytes,
+      );
     } catch (err) {
       this.fail(
         path,
