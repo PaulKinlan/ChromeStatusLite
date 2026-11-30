@@ -19,12 +19,12 @@
     "db:migrate:remote": "wrangler d1 migrations apply chromestatuslite-db --remote"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "~0.19.1",
-    "@cloudflare/workers-types": "^5.20261108.1",
-    "@types/node": "^22.0.0",
-    "typescript": "^5.8.3",
-    "vitest": "^4.1.12",
-    "wrangler": "^4.158.0"
+    "@cloudflare/vitest-pool-workers": "~0.23.0",
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
   },
   "overrides": {
     "postcss": "^8.5.32",
